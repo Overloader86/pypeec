@@ -186,6 +186,44 @@ class TestPlanarTransformerLayout(unittest.TestCase):
                 self.assertGreaterEqual(distance, gap_trace, msg="the ring notch is closed: %s" % tag)
 
 
+class TestPlanarTransformerLoss(unittest.TestCase):
+    """
+    Test the core loss model used for the post-processing.
+    """
+
+    def test_steinmetz_sinusoidal(self):
+        """
+        The iGSE model should reproduce the Steinmetz equation for a sinusoidal flux.
+
+        This is the definition of the iGSE normalization coefficient.
+        """
+
+        import numpy as np
+
+        from ptx import loss as ptx_loss
+
+        # Steinmetz parameters and sinusoidal excitation
+        (k, alpha, beta) = (0.9, 1.45, 2.60)
+        (freq, b_peak) = (500e3, 0.1)
+
+        # reconstruct the waveform of a single voxel
+        freq_vec = np.array([freq])
+        phasor_mat = np.array([[[b_peak, 0.0, 0.0]]], dtype=complex)
+        (b_vec, db_vec) = ptx_loss._get_waveform(freq_vec, phasor_mat, 4096)
+
+        # evaluate the iGSE model
+        axis = ptx_loss._get_principal_axis(b_vec)
+        b_axis = np.einsum("tvi,vi->tv", b_vec, axis)
+        db_axis = np.einsum("tvi,vi->tv", db_vec, axis)
+        delta_b = np.max(b_axis, axis=0) - np.min(b_axis, axis=0)
+        k_i = ptx_loss._get_steinmetz_coefficient(k, alpha, beta)
+        p_igse = k_i * np.mean(np.abs(db_axis) ** alpha, axis=0) * (delta_b ** (beta - alpha))
+
+        # compare with the Steinmetz equation
+        p_steinmetz = k * (freq**alpha) * (b_peak**beta)
+        self.assertAlmostEqual(float(p_igse[0]) / p_steinmetz, 1.0, places=4, msg="invalid iGSE normalization")
+
+
 class TestPlanarTransformerMesher(unittest.TestCase):
     """
     Test the voxel structure created for the reference design.

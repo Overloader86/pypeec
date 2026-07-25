@@ -28,6 +28,14 @@ python run_sweep.py
 Beide Skripte akzeptieren `--design`, `--tolerance`, `--output` und `--no-plot`.
 Der Sweep nimmt zusätzlich `--sweep`.
 
+Voraussetzung ist ein installiertes PyPEEC (`pip install pypeec`). Aus einem
+Git-Checkout heraus genügt `PYTHONPATH=<repo-root>`.
+
+Größenordnung der Rechenzeit auf vier Kernen: rund eine Minute pro Harmonische
+für das mitgelieferte Referenzdesign (ca. 32 000 Voxel), also etwa vier Minuten
+pro Designpunkt mit drei Harmonischen. Nicht baubare Designpunkte werden
+sofort verworfen und kosten nichts.
+
 ## Aufbau
 
 ```
