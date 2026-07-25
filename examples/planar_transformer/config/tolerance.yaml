@@ -1,0 +1,101 @@
+# PyPEEC numerical options tuned for planar transformers.
+#
+# The main differences with respect to the default options are:
+#   - more iterations (high permeability cores are converging slowly)
+#   - the condition number check is disabled (expensive and not required)
+#   - the stopping criterion is based on the complex power (loss extraction)
+#
+# Mozilla Public License Version 2.0
+
+# parallel pool/thread control for the sweeps
+#   - the harmonic sweeps are solved sequentially
+#   - the inner parallelism (FFT) is using all the cores
+"parallel_sweep":
+    "n_jobs": 0
+    "n_threads": null
+
+# numerical approximations for the Green and coupling functions
+"integral_simplify": 20.0
+
+# method used for the magnetic near-field computation
+"biot_savart": "face"
+
+# options for dense matrix multiplication
+"dense_options":
+    "method": "fft"
+    "split": true
+    "fft_options":
+        "library": "SciPy"
+        "scipy_worker": -1
+        "fftw_thread": -1
+        "fftw_cache": true
+        "fftw_timeout": 100.0
+        "fftw_byte_align": 16
+
+# sparse matrix factorization options (for the preconditioner)
+"factorization_options":
+    "schur": true
+    "library": "SuperLU"
+    "pyamg_options":
+        "tol": 1.0e-6
+        "solver": "root"
+        "krylov": null
+    "pardiso_options":
+        "thread_pardiso": -1
+        "thread_mkl": -1
+
+# equation system solver options
+"solver_options":
+    "coupling": "direct"
+
+    # the residuum convergence is not blocking (the power criterion is used)
+    "status_options":
+        "ignore_status": false
+        "ignore_res": true
+        "rel_tol": 1.0e-3
+        "abs_tol": 1.0e-9
+
+    # the complex power is the relevant quantity for the loss extraction
+    "power_options":
+        "stop": true
+        "n_min": 4
+        "n_cmp": 3
+        "rel_tol": 1.0e-4
+        "abs_tol": 1.0e-10
+
+    # high permeability cores require a large number of iterations
+    "direct_options":
+        "solver": "gmres"
+        "rel_tol": 1.0e-6
+        "abs_tol": 1.0e-12
+        "n_inner": 20
+        "n_outer": 60
+
+    "segregated_options":
+        "rel_tol": 1.0e-6
+        "abs_tol": 1.0e-12
+        "relax_electric": 1.0
+        "relax_magnetic": 1.0
+        "n_min": 2
+        "n_max": 20
+        "iter_electric_options":
+            "solver": "gmres"
+            "rel_tol": 1.0e-6
+            "abs_tol": 1.0e-12
+            "n_inner": 20
+            "n_outer": 20
+        "iter_magnetic_options":
+            "solver": "gmres"
+            "rel_tol": 1.0e-6
+            "abs_tol": 1.0e-12
+            "n_inner": 20
+            "n_outer": 20
+
+# the condition number check is expensive and is not required here
+"condition_options":
+    "check": false
+    "tolerance_electric": 1.0e+15
+    "tolerance_magnetic": 1.0e+15
+    "norm_options":
+        "t_accuracy": 2
+        "n_iter_max": 25

@@ -1,0 +1,28 @@
+# Definition of a design space exploration.
+#
+# The design variables are addressed with dotted paths into the design specification.
+# The variables of the reference design are replaced by the swept values.
+#
+# Mozilla Public License Version 2.0
+
+# combination mode for the design variables
+#   - "grid" - all the combinations of the given values are evaluated
+#   - "list" - the variables are swept together (equal lengths are required)
+"mode": "list"
+
+# design variables and the corresponding values
+#   - the center leg is the main trade-off between the core and the copper losses
+#   - a large center leg reduces the flux density (less core losses)
+#   - a large center leg reduces the winding window (thinner traces, more copper losses)
+#
+# other interesting sweeps (the trade-offs of the available area and height)
+#   - "core.lx_core" and "core.ly_core" - core footprint against termination routing
+#   - "pcb.n_cu" - number of copper layers against the core plate thickness
+#   - "termination.switch_dist" - distance between the transformer and the switches
+#   - "capacitor.pri.n" - number of parallel capacitors in the commutation loop
+"variable":
+    "core.a_c": [4.0e-3, 5.0e-3, 6.0e-3, 7.0e-3, 8.0e-3]
+    "core.b_c": [4.0e-3, 5.0e-3, 6.0e-3, 7.0e-3, 8.0e-3]
+
+# variable used for the abscissa of the sweep plots
+"plot_variable": "core.a_c"
