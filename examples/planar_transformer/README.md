@@ -194,6 +194,39 @@ Zwei Punkte sind hier bemerkenswert und zeigen, warum sich der Aufwand lohnt:
   diese Grenze — mit dünneren Platten (kleineres `lz` oder mehr Kupferlagen)
   läuft der Kern in die Sättigung.
 
+## Beispiel-Sweep
+
+`config/sweep.yaml` variiert den Mittelschenkel (quadratisch, 4 bis 8 mm) bei
+sonst unverändertem Design. Ergebnis von `run_sweep.py` (Verluste in W):
+
+```
+core.a_c   core.b_c    winding   termin.      core      cap.    switch     TOTAL
+0.006      0.006         1.001     0.798     1.202     0.362     0.890     4.252
+0.007      0.007         1.222     0.785     1.023     0.360     0.889     4.279
+0.005      0.005         0.877     0.816     1.384     0.363     0.890     4.330
+0.004      0.004     infeasible: w_out wird vom Voxelgitter nicht aufgelöst
+0.008      0.008     infeasible: Leiterbahnen werden vom Voxelgitter nicht aufgelöst
+```
+
+Der Trade-off ist damit quantifiziert: von 5 auf 7 mm Mittelschenkel fallen die
+Kernverluste um 26 % (1,38 → 1,02 W), während die Wicklungsverluste um 39 %
+steigen (0,88 → 1,22 W), weil das Wickelfenster schrumpft und die Leiterbahnen
+schmaler werden. Das Optimum liegt bei 6 mm — und es ist **flach**: über den
+gesamten baubaren Bereich schwanken die Gesamtverluste nur um 2 %. Praktisch
+heißt das, dass man den Mittelschenkel nach anderen Kriterien wählen kann
+(Sättigungsreserve, verfügbare Kerngröße) ohne Verlustnachteil.
+
+Die Terminierungs-, Kondensator- und Schalterverluste sind über den Sweep nahezu
+konstant — sie hängen am Routing und am Arbeitspunkt, nicht am Mittelschenkel.
+Um sie zu optimieren, muss man `termination.*`, `capacitor.*` oder den
+Kern-Footprint variieren.
+
+**Wichtig zur Interpretation der Grenzen**: Die beiden verworfenen Designpunkte
+scheitern hier am *Voxelgitter*, nicht an einer Fertigungsregel — bei 8 mm
+Mittelschenkel wäre die 0,49-mm-Leiterbahn herstellbar, nur nicht auf einem
+0,4-mm-Gitter darstellbar. Wer den Bereich erweitern will, muss `mesh.dx/dy`
+verfeinern und die längere Rechenzeit in Kauf nehmen.
+
 ## Ergebnisse
 
 `run_single.py` gibt eine vollständige Bilanz aus (Bauraum, Wicklungsdaten,
