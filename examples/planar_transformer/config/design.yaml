@@ -1,0 +1,102 @@
+# Design specification of a planar PCB-integrated transformer.
+#
+# The specification describes a single design point.
+# The design points are evaluated with the PyPEEC solver.
+#
+# Mozilla Public License Version 2.0
+
+# available X/Y/Z envelope for the complete component (core included)
+#   - the footprint is shared between the core and the terminations
+#   - the height is shared between the PCB stack-up and the core plates
+"envelope":
+    "lx": 26.0e-3                      # available footprint (x-direction)
+    "ly": 21.0e-3                      # available footprint (y-direction)
+    "lz": 2.6e-3                       # available height (PCB and core plates)
+
+# size of the voxels used for the discretization
+#   - the in-plane size should resolve the traces and the clearances
+#   - the vertical size should divide the copper and dielectric thicknesses
+"mesh":
+    "dx": 0.4e-3                       # voxel size (x-direction)
+    "dy": 0.4e-3                       # voxel size (y-direction)
+    "dz": 0.1e-3                       # voxel size (z-direction)
+
+# definition of the planar core (E+I core with a rectangular center leg)
+"core":
+    "lx_core": 20.0e-3                 # core footprint (x-direction)
+    "ly_core": 15.0e-3                 # core footprint (y-direction)
+    "a_c": 6.0e-3                      # center leg dimension (x-direction)
+    "b_c": 6.0e-3                      # center leg dimension (y-direction)
+    "w_out": null                      # outer leg width (null for a balanced flux density)
+    "gap_z": 0.2e-3                    # vertical clearance between the copper and the core
+    "gap_xy": 0.6e-3                   # lateral clearance between the copper and the core legs
+    "mu_r": 2200.0                     # relative permeability of the core material
+    "tan_delta": 0.02                  # loss tangent of the complex permeability (PEEC model)
+    "b_sat": 0.35                      # saturation flux density (checked against the local flux density)
+    # Steinmetz parameters used for the iGSE core loss model (SI units)
+    #   - the loss density is given by: p = k*(f^alpha)*(B^beta)
+    #   - the parameters are only valid for a limited frequency and flux density range
+    "steinmetz":
+        "k": 0.9                       # Steinmetz coefficient
+        "alpha": 1.45                  # Steinmetz frequency exponent
+        "beta": 2.60                   # Steinmetz flux density exponent
+
+# definition of the PCB stack-up
+"pcb":
+    "n_cu": 4                          # number of copper layers
+    "t_cu": 0.1e-3                     # thickness of the copper layers
+    "t_die": 0.2e-3                    # thickness of the dielectric layers
+    "rho_cu": 1.75e-8                  # resistivity of the copper
+    "gap_trace": 0.6e-3                # clearance between the traces
+    "via_diameter": 0.5e-3             # diameter of a single via
+    "n_via": 4                         # number of vias used for a layer transition
+
+# definition of the windings
+#   - "series" - spiral turns chained across an even number of layers
+#   - "parallel" - single-turn rings stitched across the layers
+"winding":
+    "pri":
+        "layer": [0, 1]                # copper layers used by the winding
+        "n_turn": 2                    # number of turns per layer
+        "connection": "series"         # connection between the layers
+    "sec":
+        "layer": [2, 3]                # copper layers used by the winding
+        "n_turn": 1                    # number of turns per layer
+        "connection": "parallel"       # connection between the layers
+
+# definition of the termination (routing between the transformer and the components)
+"termination":
+    "width": 1.2e-3                    # width of the escape traces and routing rails
+    "switch_dist": 8.5e-3             # distance between the symmetry axis and the switch pad
+    "cap_dist": 4.5e-3                 # distance between the symmetry axis and the first capacitor pad
+    "cap_pitch": 2.5e-3                # distance between the capacitor pads
+    "pad_diameter": 1.6e-3             # diameter of the component pads
+
+# definition of the loop capacitors (lumped elements closing the commutation loop)
+"capacitor":
+    "pri":
+        "n": 2                         # number of parallel capacitors
+        "c": 10.0e-6                   # capacitance of a single capacitor
+        "esr": 6.0e-3                  # equivalent series resistance of a single capacitor
+        "esl": 1.2e-9                  # equivalent series inductance of a single capacitor
+    "sec":
+        "n": 2                         # number of parallel capacitors
+        "c": 10.0e-6                   # capacitance of a single capacitor
+        "esr": 3.0e-3                  # equivalent series resistance of a single capacitor
+        "esl": 1.0e-9                  # equivalent series inductance of a single capacitor
+
+# definition of the switches (lumped elements in series with the loop)
+"switch":
+    "pri":
+        "r_on": 20.0e-3                # conduction resistance seen by the winding current
+    "sec":
+        "r_on": 3.0e-3                 # conduction resistance seen by the winding current
+
+# definition of the converter operating point
+"operating":
+    "freq": 500.0e+3                   # switching frequency
+    "duty": 1.0                        # fraction of the half-period with an applied voltage
+    "v_in": 36.0                       # amplitude of the applied square wave voltage
+    "i_out": 15.0                      # amplitude of the load current (secondary side)
+    "n_harmonic": 3                    # number of odd harmonics used for the solution
+    "drive": "pri"                     # winding driven by the switching stage (voltage excitation)

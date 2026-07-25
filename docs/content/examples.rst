@@ -236,3 +236,19 @@ examples_voxel/core
 * Example for generating the voxel indices: ``run_voxel.py``.
 
 .. image:: ../examples/examples_voxel/core.png
+
+Design Toolkits
+---------------
+
+planar_transformer
+^^^^^^^^^^^^^^^^^^
+
+* **Design and optimization of planar PCB-integrated transformers**.
+* The geometry is **parametric** and generated with the **shape mesher**.
+* The available **X/Y/Z envelope** is shared between the core, the windings, and the terminations.
+* The **commutation loop** is modeled: routing towards the switches and the loop capacitors.
+* The **capacitors** are inserted as lumped impedances (internal impedance of the sources).
+* The **core losses** are extracted with a local **iGSE** evaluation of the flux density.
+* The **design space** can be explored (trade-off between the core and copper losses).
+* Entry points: ``run_single.py`` (single design) and ``run_sweep.py`` (design space).
+* Documentation: ``examples/planar_transformer/README.md``.
