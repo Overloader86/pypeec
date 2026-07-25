@@ -131,9 +131,8 @@ def _get_winding(spec):
     """
     Check and resolve the layer assignment of the windings.
 
-    The windings are using an even number of layers (except for single-layer windings).
-    With an even number of layers, the buried (inner) terminals are always paired with vias.
-    Therefore, the external terminals of the windings are located at the outer radius.
+    The compatibility between the layer count and the connection type
+    is checked when the layout is created (see "layout.py").
     """
 
     # extract the data
@@ -151,9 +150,9 @@ def _get_winding(spec):
             if not (0 <= layer < n_cu):
                 raise SpecError("invalid layer index for the winding: %s (layer = %d)" % (tag, layer))
 
-        # check the number of layers
-        if (len(layer_list) % 2 != 0) and (len(layer_list) != 1):
-            raise SpecError("winding should use a single layer or an even number of layers: %s" % tag)
+        # check that the layers are unique
+        if len(layer_list) != len(set(layer_list)):
+            raise SpecError("winding should not use a layer twice: %s" % tag)
 
         # check the number of turns
         if n_turn < 1:

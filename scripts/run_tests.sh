@@ -51,6 +51,7 @@ test_run test_voxel
 test_run test_shape
 test_run test_png
 test_run test_stl
+test_run test_planar_transformer
 
 # collect status
 ret_collect
